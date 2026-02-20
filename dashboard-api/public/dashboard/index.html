@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Analytics Dashboard</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round" class="brand-icon">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+                <h2>HealthAnalytics</h2>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-link active" id="nav-dashboard" onclick="switchTab('dashboard')">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    ER Dashboard
+                </a>
+                <a href="#" class="nav-link" id="nav-detail" onclick="switchTab('detail')">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Detail View
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">DA</div>
+                    <div>
+                        <p class="user-name">Dr. Admin</p>
+                        <p class="user-role">Dept Chief</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <h1 class="page-title">Emergency Department Overview</h1>
+                    <p class="page-subtitle">Real-time metrics from the Clinical Analytics Database</p>
+                </div>
+                <div class="header-actions" style="display: flex; gap: 0.75rem;">
+                    <button class="btn btn-emerald" onclick="generateMockCsv()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Generate Mock CSV
+                    </button>
+                    <button class="btn btn-rose" onclick="clearDatabase()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                        Clear Dashboard
+                    </button>
+                    <button class="btn btn-primary" onclick="document.getElementById('csv-upload').click()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Upload CSV
+                    </button>
+                    <input type="file" id="csv-upload" accept=".csv" style="display: none;"
+                        onchange="handleCsvUpload(event)">
+                </div>
+            </header>
+
+            <div class="dashboard-grid" id="view-dashboard">
+
+                <!-- KPI Cards Row -->
+                <div class="kpi-row">
+                    <!-- Total Volume -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon volume">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+                                fill="none">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>Total Volume (YTD)</h3>
+                            <div class="kpi-value" id="kpi-volume">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Average Wait Time -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon wait">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+                                fill="none">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>Average Wait To Room</h3>
+                            <div class="kpi-value" id="kpi-wait">-- <span class="kpi-unit">mins</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Admit Rate -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon admit">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+                                fill="none">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>Hospital Admission Rate</h3>
+                            <div class="kpi-value" id="kpi-admit">-- <span class="kpi-unit">%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-container span-2">
+                        <div class="chart-header">
+                            <h2>Average Wait Time by Acuity (ESI Level)</h2>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="waitTimesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container span-1">
+                        <div class="chart-header">
+                            <h2>Patient Volume Breakdown</h2>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="acuityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Detail View Area -->
+            <div id="view-detail" style="display: none; padding-bottom: 2rem;">
+                <div class="detail-header" style="margin-bottom: 1.5rem;">
+                    <h2 style="margin-bottom: 1rem;">Patient Encounters Database</h2>
+
+                    <div class="advanced-controls"
+                        style="background: var(--surface-dark); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+
+                        <!-- Search Bar Row -->
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                            <input type="text" id="explicit-search-input" placeholder="Enter search term..."
+                                style="flex: 1; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg-dark); color: white;">
+                            <button class="btn btn-primary" onclick="executeSearch()">Search</button>
+                            <button class="btn btn-rose" onclick="clearSearch()">Clear Search</button>
+                        </div>
+
+                        <!-- Search By Row -->
+                        <div style="margin-bottom: 1.5rem;">
+                            <p
+                                style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: bold;">
+                                Search By Column:</p>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="search-by-buttons">
+                                <button class="btn btn-sm btn-outline active-filter filter-btn"
+                                    onclick="setSearchCol('all', this)">All Columns</button>
+                                <button class="btn btn-sm btn-outline filter-btn"
+                                    onclick="setSearchCol('encounter_id', this)">Encounter ID</button>
+                                <button class="btn btn-sm btn-outline filter-btn"
+                                    onclick="setSearchCol('patient_age', this)">Age</button>
+                                <button class="btn btn-sm btn-outline filter-btn"
+                                    onclick="setSearchCol('triage_level', this)">Acuity Level</button>
+                                <button class="btn btn-sm btn-outline filter-btn"
+                                    onclick="setSearchCol('disposition', this)">Status</button>
+                            </div>
+                        </div>
+
+                        <!-- Sort By Row -->
+                        <div>
+                            <p
+                                style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: bold;">
+                                Sort By Direction:</p>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                                <select id="explicit-sort-col"
+                                    style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg-dark); color: white;">
+                                    <option value="arrival_time">Arrival Time</option>
+                                    <option value="encounter_id">Encounter ID</option>
+                                    <option value="patient_age">Age</option>
+                                    <option value="triage_level">Acuity Level</option>
+                                    <option value="disposition">Status (Alphabetical)</option>
+                                </select>
+                                <button class="btn btn-sm btn-emerald" onclick="executeSort('asc')">Sort Forward (A-Z /
+                                    0-9)</button>
+                                <button class="btn btn-sm btn-emerald" onclick="executeSort('desc')">Sort Reverse (Z-A /
+                                    9-0)</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="table-container"
+                    style="overflow-x: auto; overflow-y: auto; max-height: 500px; background: var(--surface-dark); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <table class="data-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+                        <thead
+                            style="position: sticky; top: 0; background: var(--surface-dark); box-shadow: 0 1px 2px rgba(0,0,0,0.5);">
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                                <th style="padding: 1rem;">Encounter ID</th>
+                                <th style="padding: 1rem;">Age</th>
+                                <th style="padding: 1rem;">Acuity</th>
+                                <th style="padding: 1rem;">Arrival</th>
+                                <th style="padding: 1rem;">Triage</th>
+                                <th style="padding: 1rem;">Roomed</th>
+                                <th style="padding: 1rem;">Disposition Time</th>
+                                <th style="padding: 1rem;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-controls" id="pagination-controls"
+                    style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.5rem; align-items: center;">
+                    <!-- Pagination buttons injected via JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Spinner Overlay for Loading State -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Fetching Live Clinical Data...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
